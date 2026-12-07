@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOgame.CH — Dados do Orgulho</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #080304;
+      --panel: #16070a;
+      --card: #210a0f;
+      --input: #0c0305;
+      --red: #c8102e;
+      --red-hot: #ff1e42;
+      --gold: #f5b700;
+      --text: #fff5f7;
+      --muted: #bd8f98;
+      --line: rgba(255, 45, 75, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #320710 0%, var(--bg) 72%);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--red-hot);
+      letter-spacing: 0.05em;
+    }
+
+    .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 30, 66, 0.15);
+      border: 1px solid var(--line);
+    }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .box-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--red-hot);
+      margin-bottom: 12px;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .b-red {
+      background: linear-gradient(135deg, var(--red-hot), var(--red));
+      color: #fff;
+    }
+
+    .b-dark {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .b-gold {
+      background: var(--gold);
+      color: #191000;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: #0d0305;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 1.1rem;
+      color: var(--red-hot);
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 620px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .seat-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .cup-area {
+      position: relative;
+      min-height: 104px;
+      background: #090204;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .dice {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .die {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: #fff;
+      color: #160407;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .die.cut {
+      opacity: 0.3;
+      text-decoration: line-through;
+      background: #825f65;
+    }
+
+    .cover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #68091a, #240308);
+      border-top: 3px solid var(--red-hot);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #ffe2e8;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .cover.open {
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ctrl {
+      background: #100407;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hand {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pcard {
+      width: 86px;
+      min-height: 116px;
+      border-radius: 10px;
+      padding: 8px;
+      background: #fff8f9;
+      color: #180407;
+      border: 2px solid var(--red);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .pcard.redc {
+      color: #c8102e;
+    }
+
+    .log {
+      margin-top: 12px;
+      background: #090204;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: #f6d5dc;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 2px solid var(--red-hot);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <div class="title">DOgame.CH</div>
+        <div class="sub">Dados do Orgulho — Blefe, Copos e Realeza</div>
+      </div>
+      <div class="pill" id="pill-status">Pronto</div>
+    </header>
+
+    <section class="box" id="scr-home">
+      <div class="box-title">Entrar na Mesa</div>
+      <div class="cols">
+        <div>
+          <label for="inp-name">Seu nome</label>
+          <input id="inp-name" type="text" maxlength="18" placeholder="Ex: Arthur" />
+        </div>
+        <div>
+          <label for="sel-bot">Dificuldade do Bot</label>
+          <select id="sel-bot">
+            <option value="easy">Fácil</option>
+            <option value="medium" selected>Médio</option>
+            <option value="hard">Difícil</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button class="b-red" id="btn-bot" type="button">Jogar vs Bot</button>
+        <button class="b-dark" id="btn-host" type="button">Criar Sala Online</button>
+      </div>
+      <p style="margin-top:10px;font-size:0.78rem;color:var(--muted);">
+        Reúna 10, J, Q, K e A do mesmo naipe na mão para vencer. Máximo de 6 cartas. Mãos ocultas no online.
+      </p>
+    </section>
+
+    <section class="box" id="scr-lobby" style="display:none;">
+      <div class="box-title">Sala de Espera</div>
+      <div class="cols">
+        <div>
+          <label for="inp-lobby-name">Seu nome</label>
+          <input id="inp-lobby-name" type="text" maxlength="18" />
+        </div>
+        <div>
+          <label for="inp-link">Link de convite</label>
+          <div style="display:flex;gap:8px;">
+            <input id="inp-link" type="text" readonly />
+            <button class="b-dark" id="btn-copy" type="button">Copiar</button>
+          </div>
+        </div>
+      </div>
+      <div class="cols" id="lobby-seats" style="margin-top:12px;"></div>
+      <div class="row">
+        <button class="b-dark" id="btn-ready" type="button">Ficar Pronto</button>
+        <button class="b-gold" id="btn-start" type="button" disabled>Iniciar Partida</button>
+        <button class="b-dark" id="btn-leave-lobby" type="button">Sair</button>
+      </div>
+    </section>
+
+    <section class="box" id="scr-game" style="display:none;">
+      <div class="hud">
+        <div><strong id="lbl-round">Rodada 1</strong> • <span id="lbl-phase">Turno</span></div>
+        <button class="b-dark" id="btn-quit" type="button">Sair</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">Monte J1<strong id="st-d1">0</strong></div>
+        <div class="stat">Mesa<strong id="st-card">—</strong></div>
+        <div class="stat">Monte J2<strong id="st-d2">0</strong></div>
+      </div>
+
+      <div class="arena">
+        <div class="seat">
+          <div class="seat-head"><strong id="n1">Jogador 1</strong><span id="c1">Cartas: 2</span></div>
+          <div class="cup-area">
+            <div class="dice" id="dice1"></div>
+            <div style="font-size:0.75rem;color:var(--muted);" id="sum1">Soma: ?</div>
+            <div class="cover" id="cov1">COPO COBERTO</div>
+          </div>
+        </div>
+        <div class="seat">
+          <div class="seat-head"><strong id="n2">Jogador 2</strong><span id="c2">Cartas: 2</span></div>
+          <div class="cup-area">
+            <div class="dice" id="dice2"></div>
+            <div style="font-size:0.75rem;color:var(--muted);" id="sum2">Soma: ?</div>
+            <div class="cover" id="cov2">COPO COBERTO</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <div id="box-att" style="display:none;">
+          <label for="inp-sum">Declare a soma dos seus 6 dados (pode blefar)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="inp-sum" type="text" style="max-width:130px;" placeholder="Ex: 21" />
+            <button class="b-red" id="btn-sum" type="button">Declarar Soma</button>
+          </div>
+        </div>
+
+        <div id="box-def" style="display:none;">
+          <div id="lbl-claim" style="font-weight:700;color:#ffa3b2;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="b-red" id="btn-open" type="button">Manter e Abrir Copos</button>
+            <button class="b-dark" id="btn-fold" type="button">Desistir</button>
+          </div>
+        </div>
+
+        <div id="box-next" style="display:none;">
+          <button class="b-gold" id="btn-next" type="button">Próxima Rodada</button>
+        </div>
+      </div>
+
+      <div class="hand">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>Sua Mão</strong>
+          <span style="font-size:0.78rem;color:var(--muted);" id="lbl-hand">0/6 cartas</span>
+        </div>
+        <div class="cards" id="hand-cards"></div>
+      </div>
+
+      <div class="log" id="log-box"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="mod-card">
+    <div class="modal-box">
+      <div class="box-title" id="mc-title">A ♠</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;" id="mc-suit">Espadas</div>
+      <p style="font-size:0.88rem;line-height:1.4;" id="mc-desc"></p>
+      <p style="font-size:0.85rem;line-height:1.4;margin-top:8px;color:#ffd0d8;" id="mc-bonus"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="b-dark" id="btn-mc-close" type="button">Fechar</button>
+        <button class="b-red" id="btn-mc-play" type="button">Jogar Carta</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mod-act">
+    <div class="modal-box">
+      <div class="box-title" id="ma-title">Escolha</div>
+      <p style="font-size:0.88rem;line-height:1.4;" id="ma-desc"></p>
+      <div class="opts" id="ma-opts"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUITS = [
+        { id: "spades", sym: "♠", name: "Espadas", red: false, bonus: "Se vencer o duelo, o adversário perde 1 carta aleatória para o seu monte." },
+        { id: "hearts", sym: "♥", name: "Copas", red: true, bonus: "Se perder o duelo, não sofre perda de carta nesta rodada." },
+        { id: "diamonds", sym: "♦", name: "Ouros", red: true, bonus: "Se vencer o duelo, puxa 1 carta aleatória da mão do adversário." }
+      ];
+
+      const RANKS = [
+        { id: "10", lbl: "10", desc: "Anula o efeito da carta jogada pelo adversário nesta rodada." },
+        { id: "J", lbl: "J", desc: "Troca e re-rola 1 dado seu com 1 dado do adversário." },
+        { id: "Q", lbl: "Q", desc: "Espia 2 dados aleatórios sob o copo do adversário." },
+        { id: "K", lbl: "K", desc: "Obriga o adversário a re-rolar os 2 dados de maior valor." },
+        { id: "A", lbl: "A", desc: "Altera 1 dado seu para qualquer face de 1 a 6." }
+      ];
+
+      const ROYAL = ["10", "J", "Q", "K", "A"];
+      const $ = (id) => document.getElementById(id);
+
+      const st = {
+        mode: "idle",
+        diff: "medium",
+        timer: null,
+        room: null,
+        peer: null,
+        conn: null,
+        seat: 1,
+        name: "",
+        players: { 1: { name: "Jogador 1", ready: false }, 2: { name: "Jogador 2", ready: false } },
+        viewCard: null,
+        choice: null,
+        g: null,
+        remote: null
+      };
+
+      function show(scr) {
+        $("scr-home").style.display = scr === "home" ? "block" : "none";
+        $("scr-lobby").style.display = scr === "lobby" ? "block" : "none";
+        $("scr-game").style.display = scr === "game" ? "block" : "none";
+      }
+
+      function status(t) {
+        $("pill-status").textContent = t;
+      }
+
+      function rnd(n) {
+        return Math.floor(Math.random() * n);
+      }
+
+      function shuf(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = rnd(i + 1);
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function d6() {
+        return rnd(6) + 1;
+      }
+
+      function sixDice() {
+        return [d6(), d6(), d6(), d6(), d6(), d6()];
+      }
+
+      function makeDeck() {
+        const deck = [];
+        let k = 1;
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            deck.push({
+              uid: "c" + (k++) + "_" + rnd(9999),
+              rank: r.id,
+              lbl: r.lbl,
+              suitId: s.id,
+              sym: s.sym,
+              suit: s.name,
+              red: s.red,
+              desc: r.desc,
+              bonus: s.bonus
+            });
+          }
+        }
+        for (let i = 0; i < 2; i++) {
+          const s = SUITS[i];
+          deck.push({
+            uid: "j" + i + "_" + rnd(9999),
+            rank: "JOKER",
+            lbl: "COR",
+            suitId: s.id,
+            sym: s.sym,
+            suit: s.name,
+            red: s.red,
+            desc: "Re-role quantos dados seus quiser até 2 vezes.",
+            bonus: s.bonus
+          });
+        }
+        return shuf(deck);
+      }
+
+      function log(txt) {
+        if (!st.g) return;
+        st.g.log.unshift(txt);
+        if (st.g.log.length > 40) st.g.log.pop();
+      }
+
+      function royalSuit(hand) {
+        if (!Array.isArray(hand)) return null;
+        for (const s of SUITS) {
+          const got = new Set(hand.filter((c) => c.suitId === s.id && c.rank !== "JOKER").map((c) => c.rank));
+          if (ROYAL.every((r) => got.has(r))) return s.name;
+        }
+        return null;
+      }
+
+      function draw(seat, n) {
+        const g = st.g;
+        const opp = seat === 1 ? 2 : 1;
+        for (let i = 0; i < n; i++) {
+          if (g.decks[seat].length) g.hands[seat].push(g.decks[seat].pop());
+          else if (g.decks[opp].length) g.hands[seat].push(g.decks[opp].pop());
+        }
+      }
+
+      function toOppDeck(card, seat) {
+        const g = st.g;
+        const opp = seat === 1 ? 2 : 1;
+        g.decks[opp].push(card);
+        g.decks[opp] = shuf(g.decks[opp]);
+      }
+
+      function stopBot() {
+        if (st.timer) {
+          clearTimeout(st.timer);
+          st.timer = null;
+        }
+      }
+
+      function startGame() {
+        stopBot();
+        const deck = makeDeck();
+        const split = Math.random() < 0.5 ? 8 : 9;
+        const att = Math.random() < 0.5 ? 1 : 2;
+
+        st.g = {
+          round: 1,
+          att: att,
+          def: att === 1 ? 2 : 1,
+          phase: "att",
+          win: null,
+          decks: { 1: shuf(deck.slice(0, split)), 2: shuf(deck.slice(split)) },
+          hands: { 1: [], 2: [] },
+          dice: { 1: sixDice(), 2: sixDice() },
+          open: { 1: false, 2: false },
+          played: { 1: null, 2: null },
+          claim: null,
+          struck: { 1: [], 2: [] },
+          log: []
+        };
+        st.choice = null;
+        draw(1, 2);
+        draw(2, 2);
+        log("Rodada 1 — " + st.players[att].name + " começa como Atacante.");
+        show("game");
+        sync();
+      }
+
+      function nextRound() {
+        const g = st.g;
+        if (!g || g.phase === "end") return;
+        stopBot();
+        const att = g.def;
+        g.round += 1;
+        g.att = att;
+        g.def = att === 1 ? 2 : 1;
+        g.phase = "att";
+        g.dice = { 1: sixDice(), 2: sixDice() };
+        g.open = { 1: false, 2: false };
+        g.played = { 1: null, 2: null };
+        g.claim = null;
+        g.struck = { 1: [], 2: [] };
+        st.choice = null;
+        log("Rodada " + g.round + " — " + st.players[att].name + " é o Atacante.");
+        sync();
+      }
+
+      function playCard(seat, uid) {
+        const g = st.g;
+        if (!g || g.played[seat]) return;
+        if (seat === g.att && g.phase !== "att") return;
+        if (seat === g.def && g.phase !== "def") return;
+
+        const idx = g.hands[seat].findIndex((c) => c.uid === uid);
+        if (idx < 0) return;
+
+        const [card] = g.hands[seat].splice(idx, 1);
+        g.played[seat] = card;
+        log(st.players[seat].name + " jogou " + card.lbl + " " + card.sym + ".");
+        const opp = seat === 1 ? 2 : 1;
+
+        if (card.rank === "10" && g.played[opp]) {
+          log("10 " + card.sym + " anulou a carta de " + st.players[opp].name + ".");
+          toOppDeck(card, seat);
+          sync();
+          return;
+        }
+        if (card.rank === "Q") {
+          const i1 = rnd(6);
+          const i2 = (i1 + 1 + rnd(5)) % 6;
+          log(st.players[seat].name + " espiou dados #" + (i1 + 1) + " (" + g.dice[opp][i1] + ") e #" + (i2 + 1) + " (" + g.dice[opp][i2] + ").");
+          toOppDeck(card, seat);
+          sync();
+          return;
+        }
+        if (card.rank === "K") {
+          const top = g.dice[opp].map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v).slice(0, 2);
+          for (const t of top) g.dice[opp][t.i] = d6();
+          log("Rei (" + card.sym + ") re-rolou os 2 maiores dados de " + st.players[opp].name + ".");
+          toOppDeck(card, seat);
+          sync();
+          return;
+        }
+        if (card.rank === "J") {
+      
